@@ -16,6 +16,9 @@ jobs:
           mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/ 2>/dev/null || true
           keytool -genkeypair -keyalg RSA -keystore /tmp/debug.keystore -alias androiddebugkey -storepass android -keypass android -dname "CN=Android Debug" -validity 9999
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/debug.keystore GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          JAVA=$(dirname $(dirname $(readlink -f $(which javac || which java))))
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA" "${ANDROID_HOME:-/usr/lib/android-sdk}" > ~/.config/godot/editor_settings-4.3.tres
           cd rubezh
           godot --headless --import
           godot --headless --export-debug Android ../build/rubezh.apk
