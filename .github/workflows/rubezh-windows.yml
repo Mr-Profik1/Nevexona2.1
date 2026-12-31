@@ -1,0 +1,15 @@
+name: Rubezh Windows
+on:
+  push:
+    paths: ["rubezh-pc/**", ".github/workflows/rubezh-windows.yml"]
+  workflow_dispatch:
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes @electron/packager@18 rubezh-pc Rubezh --platform=win32 --arch=x64 --electron-version=33.2.0 --out=build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rubezh-Windows
+          path: build/Rubezh-win32-x64
