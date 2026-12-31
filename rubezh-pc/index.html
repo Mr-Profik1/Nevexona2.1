@@ -5467,6 +5467,10 @@ const SKINS = [
   { id: 'plates', n: 'Штурмовик', r: 'red', pat: 5, a: '#e9e6df', b: '#e8641a', c: '#1c1d21', rough: .34, metal: .3 },
   { id: 'crimson', n: 'Багровый прилив', r: 'red', pat: 2, a: '#14141a', b: '#c4121f', c: '#5a060e', rough: .24, metal: .7 },
   { id: 'harden', n: 'Калёный металл', r: 'gold', pat: 9, a: '#1d4fb8', b: '#c9972f', c: '#7a3fa0', rough: .18, metal: 1 },
+  { id: 'ny_snow', n: 'Снегопад', r: 'purple', pat: 10, a: '#0d2a52', b: '#f4fbff', c: '#1f5c9a', rough: .3, metal: .35, ny: 1 },
+  { id: 'ny_candy', n: 'Леденец', r: 'pink', pat: 11, a: '#d1101f', b: '#f7f3ee', c: '#0f7a3a', rough: .2, metal: .2, ny: 1 },
+  { id: 'ny_light', n: 'Гирлянда', r: 'red', pat: 12, a: '#0c3b22', b: '#ff2b2b', c: '#ffc61a', rough: .3, metal: .3, ny: 1 },
+  { id: 'ny_ice', n: 'Лёд 2027', r: 'gold', pat: 13, a: '#0a5f8f', b: '#bfeeff', c: '#ffd45a', rough: .12, metal: .85, ny: 1 },
   { id: 'gold', n: 'Золотой рубеж', r: 'gold', pat: 7, a: '#ffd45a', b: '#b8790e', c: '#ffedaa', rough: .16, metal: 1 }
 ];
 const skinById = id => SKINS.find(s => s.id === id);
@@ -5484,6 +5488,10 @@ vec3 skinColor(vec3 p){
  if(pat==7){float s=sin((p.z*1.1+p.y*.7+fbm(p*vec3(14.,26.,9.))*.16)*230.);return mix(s>0.?sa:sb,sc,smoothstep(.5,.75,fbm(p*8.)));}
  if(pat==8){vec2 q=vec2(p.z+p.x,p.y+p.x)*210.;float w=mod(floor(q.x)+floor(q.y),4.);vec3 c=mix(sa,sb,w<2.?fract(q.x)*.9:fract(q.y)*.5);return mix(c,sc,step(abs(p.y-.012),.0035));}
  if(pat==9){float a=fbm(p*17.),b=fbm(p*23.+5.);vec3 c=mix(sa,sb,smoothstep(.4,.6,a));return mix(c,sc,smoothstep(.52,.68,b));}
+ if(pat==10){vec2 q=vec2(p.z,p.y+p.x)*34.;vec2 c=floor(q),f=fract(q)-.5;float h=h3(vec3(c,3.));float r=length(f),a=atan(f.y,f.x);float star=step(r,.18+.22*pow(abs(cos(a*3.)),6.))*step(.35,h);return mix(mix(sa,sc,fbm(p*9.)),sb,star);}
+ if(pat==11){float u=fract((p.z+p.y*.9+p.x*.5)*11.);return u<.42?sa:(u<.5?sc:(u<.92?sb:sc));}
+ if(pat==12){float w=p.y*55.+sin(p.z*38.)*1.1;float wire=step(abs(fract(w*.5)-.5),.045);vec2 q=vec2(p.z*40.,w*.5);vec2 f=fract(q)-.5;float lamp=step(length(f*vec2(1.,1.4)),.24);float h=h3(vec3(floor(q),5.));vec3 col=h<.33?sb:(h<.66?sc:vec3(.1,.45,1.));return lamp>.5?col:(wire>.5?vec3(.02):sa);}
+ if(pat==13){float n=fbm(p*vec3(18.,40.,14.));float crack=1.-smoothstep(.0,.05,abs(fbm(p*22.)-.5));vec3 c=mix(sa,sb,smoothstep(.35,.7,n));return mix(c,sc,crack);}
  return sa;
 }
 `;
@@ -6699,6 +6707,7 @@ function callout(id, dist = 0) { return;
 // Жетоны зарабатываются только в игре, за настоящие деньги ничего не продаётся.
 // guns: какое оружие может выпасть; odds: шансы редкостей
 const CASES = [
+  { id: 'ny', n: 'Новогодний кейс 2027', price: 500, color: '#4fc3f7', ny: 1, guns: ['m4', 'ak', 'smg', 'sg', 'sr', 'pt'], odds: { blue: 0, purple: 60, pink: 25, red: 11, gold: 4 } },
   { id: 'port', n: 'Портовый кейс', price: 300, color: '#8a9bb0', guns: ['m4', 'ak', 'smg', 'pt'], odds: { blue: 72, purple: 22, pink: 4.5, red: 1.2, gold: .3 } },
   { id: 'base', n: 'Оружейный ящик', price: 800, color: '#b07a3c', guns: ['m4', 'ak', 'sg', 'sr'], odds: { blue: 45, purple: 36, pink: 14, red: 4, gold: 1 } },
   { id: 'baron', n: 'Кейс Барона', price: 1800, color: '#c94a3a', guns: ['m4', 'ak', 'smg', 'sg', 'sr', 'pt'], odds: { blue: 0, purple: 55, pink: 30, red: 11, gold: 4 } }
@@ -6709,10 +6718,11 @@ const itemId = (gun, skin) => gun + ':' + skin;
 const OLD_SKINS = { snow: 'arctic', deep: 'wave', blood: 'crimson', neon: 'plates', dawn: 'harden', ash: 'damask' };
 BANK.own = [...new Set(BANK.own.map(o => o.includes(':') ? o : itemId('m4', OLD_SKINS[o] || o)))].filter(o => skinById(o.split(':')[1]));
 delete BANK.on;
+if (!BANK.ny2027) { BANK.ny2027 = 1; BANK.free.ny = (BANK.free.ny || 0) + 3; for (const [g, k] of [['m4', 'ny_ice'], ['ak', 'ny_light'], ['smg', 'ny_candy'], ['pt', 'ny_snow']]) { if (!BANK.own.includes(g + ':' + k)) BANK.own.push(g + ':' + k); if (!BANK.eq[g]) BANK.eq[g] = k; } Snapp.save('shop', BANK); }
 const saveBank = () => Snapp.save('shop', BANK);
 // уровни: за каждый новый даётся бесплатный кейс, каждый 5-й и 10-й получше
 const xpNeed = l => 100 + l * 25;
-const levelCase = l => CASES[l % 10 === 0 ? 2 : l % 5 === 0 ? 1 : 0];
+const levelCase = l => CASES.filter(c => !c.ny)[l % 10 === 0 ? 2 : l % 5 === 0 ? 1 : 0];
 function earn(n) {
   BANK.coins += n; BANK.xp += n;
   while (BANK.xp >= xpNeed(BANK.lvl)) {
@@ -6802,7 +6812,7 @@ function give(g, s) {
 function rollCase(c) {
   let x = Math.random() * 100, rar = 'blue';
   for (const r in c.odds) { if ((x -= c.odds[r]) < 0) { rar = r; break; } }
-  const pool = SKINS.filter(s => s.r === rar);
+  const pool = SKINS.filter(s => s.r === rar && (!c.ny || s.ny));
   return { gun: c.guns[Math.random() * c.guns.length | 0], skin: pool[Math.random() * pool.length | 0] };
 }
 const itemCell = it => { const col = RARITY[it.skin.r].c; return `<div style="border-bottom:4px solid ${col};background:linear-gradient(transparent 35%,${col}55)"><img class="sw" src="${thumb(it.gun, it.skin.id)}" alt="">${itemName(it.gun, it.skin.id)}</div>`; };
@@ -6837,13 +6847,14 @@ function drawShop() {
   if (shopTab === 'store') h = SKINS.map(s => { const id = itemId(shopGun, s.id), p = RARITY[s.r].price; return card({ gun: shopGun, skin: s }, `<button data-look="${id}">Посмотреть</button>` + (BANK.own.includes(id) ? '<small>Куплено</small>' : `<button data-buy="${id}" ${off(rolling || BANK.coins < p)}>Купить за ${p}</button>`)); }).join('');
   if (shopTab === 'mine') h = `<div class="scard"><img class="sw" src="${thumb(shopGun, '')}" alt=""><b>Заводская окраска</b><button data-wear="${shopGun}:">${BANK.eq[shopGun] ? 'Надеть' : 'Надето'}</button></div>` + BANK.own.filter(o => o.startsWith(shopGun + ':')).map(o => { const s = skinById(o.split(':')[1]); return card({ gun: shopGun, skin: s }, `<button data-wear="${o}">${BANK.eq[shopGun] === s.id ? 'Надето' : 'Надеть'}</button>`); }).join('');
   if (shopTab === 'sights') h = OPTICS_FOR[shopGun].map(k => `<div class="scard"><b>${OPTICS[k]}</b><small>${{ none: 'Штатные мушка и целик', dot: 'Красная точка, быстрый прицел', holo: 'Кольцо с точкой, широкий обзор', x4: 'Четырёхкратное приближение' }[k]}</small><button data-optic="${k}" class="${opticOf(shopGun) === k ? 'on' : ''}">${opticOf(shopGun) === k ? 'Стоит' : 'Поставить'}</button></div>`).join('') + (OPTICS_FOR[shopGun].length < 2 ? '<small>Оптика уже встроена.</small>' : '');
-  $('scards').innerHTML = h; $('sguns').style.display = shopTab === 'cases' ? 'none' : 'flex';
+  if (shopTab === 'inv') h = BANK.own.map(o => { const [g, k] = o.split(':'); return card({ gun: g, skin: skinById(k) }, `<button data-wear="${o}">${BANK.eq[g] === k ? 'Надето' : 'Надеть'}</button>`); }).join('');
+  $('scards').innerHTML = h; $('sguns').style.display = shopTab === 'cases' || shopTab === 'inv' ? 'none' : 'flex';
 }
 
 function shopUI() {
   const d = document.createElement('div');
   d.innerHTML = `<button id="shopbtn">Магазин</button><div id="shop">
-<div class="srow"><button data-tab="cases">Кейсы</button><button data-tab="store">Скины</button><button data-tab="mine">Мои скины</button><button data-tab="sights">Прицелы</button><b id="scoins"></b><button id="smusic"></button><button id="sfps"></button><button id="sshut">Назад</button></div>
+<div class="srow"><button data-tab="inv">Инвентарь</button><button data-tab="cases">Кейсы</button><button data-tab="store">Скины</button><button data-tab="mine">Мои скины</button><button data-tab="sights">Прицелы</button><b id="scoins"></b><button id="smusic"></button><button id="sfps"></button><button id="sshut">Назад</button></div>
 <div id="reelbox"><div id="reel"></div></div><div class="srow"><canvas id="skinview"></canvas><div id="snote">За убийства дают жетоны и опыт, за новый уровень бесплатный кейс.</div></div>
 <div class="srow" id="sguns">${Object.entries(GUNS).map(([k, G]) => [k, G.n]).map(([k, n]) => `<button data-gun="${k}">${n}</button>`).join('')}</div><div class="scards" id="scards"></div></div>`;
   ui.appendChild(d);
@@ -6966,6 +6977,14 @@ const qcss = document.createElement('style'); qcss.textContent = `
 #qlist b{display:block;font-size:19px}#qlist small{display:block;opacity:.65;margin-top:4px}
 #qmsg{min-height:24px;margin:12px 0}#ui #qback{height:42px;background:#1c1f24;border-radius:4px}
 `; document.head.appendChild(qcss);
+const inv = document.createElement('button'); inv.textContent = 'Инвентарь'; document.querySelector('#menu .mrow').prepend(inv);
+inv.onclick = () => { shopTab = 'inv'; $('shopbtn').click(); };
+const snow = document.createElement('canvas'); snow.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5'; ui.appendChild(snow);
+const flakes = Array.from({ length: 140 }, () => [Math.random(), Math.random(), 1 + Math.random() * 2.5]);
+const ny = document.createElement('div'); ny.textContent = 'С Новым 2027 годом!'; ny.style.cssText = 'position:absolute;right:32px;top:80px;font-size:22px;color:#bfeeff;text-shadow:0 2px 6px #000'; $('menu').appendChild(ny);
+(function fall() { requestAnimationFrame(fall); const show = mode === 'menu'; snow.style.display = show ? '' : 'none'; if (!show) return;
+  const w = snow.width = snow.clientWidth, h = snow.height = snow.clientHeight, g = snow.getContext('2d'); g.fillStyle = '#ffffffcc';
+  for (const f of flakes) { f[1] = (f[1] + f[2] * .0007) % 1; g.beginPath(); g.arc((f[0] + Math.sin(f[1] * 9 + f[2]) * .01) * w, f[1] * h, f[2], 0, 7); g.fill(); } })();
 const h1 = document.querySelector('#menu h1'); if (h1) h1.textContent = 'Рубеж';
 $('go').textContent = 'Играть';
 new MutationObserver(() => { if ($('go').textContent !== 'Играть') $('go').textContent = 'Играть'; for (const b of document.querySelectorAll('#menu .mrow button')) if (/Мисси/.test(b.textContent)) b.style.display = 'none'; }).observe($('menu'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
