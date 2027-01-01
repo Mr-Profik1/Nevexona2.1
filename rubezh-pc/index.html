@@ -6728,7 +6728,7 @@ const CASES = [
   { id: 'ny', n: 'Новогодний кейс 2027', price: 500, color: '#4fc3f7', ny: 1, guns: ['m4', 'ak', 'smg', 'sg', 'sr', 'pt'], odds: { blue: 0, purple: 60, pink: 25, red: 11, gold: 4 } },
   { id: 'port', n: 'Портовый кейс', price: 300, color: '#8a9bb0', guns: ['m4', 'ak', 'smg', 'pt'], odds: { blue: 72, purple: 22, pink: 4.5, red: 1.2, gold: .3 } },
   { id: 'base', n: 'Оружейный ящик', price: 800, color: '#b07a3c', guns: ['m4', 'ak', 'sg', 'sr'], odds: { blue: 45, purple: 36, pink: 14, red: 4, gold: 1 } },
-  { id: 'baron', n: 'Кейс Барона', price: 1800, color: '#c94a3a', guns: ['m4', 'ak', 'smg', 'sg', 'sr', 'pt'], odds: { blue: 0, purple: 55, pink: 30, red: 11, gold: 4 } }
+  { id: 'baron', n: 'Элитный кейс', price: 1800, color: '#c94a3a', guns: ['m4', 'ak', 'smg', 'sg', 'sr', 'pt'], odds: { blue: 0, purple: 55, pink: 30, red: 11, gold: 4 } }
 ];
 const BANK = Object.assign({ coins: 500, own: [], eq: {}, lvl: 1, xp: 0, free: {}, fps: 1, day: '', quests: null }, Snapp.load('shop', {}));
 const itemId = (gun, skin) => gun + ':' + skin;
@@ -7072,5 +7072,25 @@ const lcss = document.createElement('style'); lcss.textContent = `
 #ui #shop,#ui .tscr{top:0;left:258px}
 @media (max-height:520px){#prof{width:150px;left:8px;top:6px;padding:6px}#pava{display:none}#topnav{width:178px;padding:82px 8px 60px;gap:0}#ui #topnav button{height:34px;font-size:12px}#ui #topnav button.play{left:auto;right:10px;bottom:10px;width:160px;height:46px;font-size:17px}#ui #shop,#ui .tscr{top:0;left:178px}}
 `; document.head.appendChild(lcss);
+
+// ---------- новый главный экран ----------
+const lobby = document.createElement('div'); lobby.id = 'lobby';
+lobby.innerHTML = '<div id="lword">РУБЕЖ</div><canvas id="lgun"></canvas><div id="lname"></div>';
+ui.insertBefore(lobby, ui.firstChild);
+let lst = null, lholder = null, lkey = '';
+(function show() { requestAnimationFrame(show);
+  const on = mode === 'menu'; lobby.style.display = on ? 'block' : 'none'; if (!on || !gunParts.m4) return;
+  if (!lst) lst = studio($('lgun'), 900, 420, false);
+  const g = 'm4', k = BANK.eq[g] || '', key = g + ':' + k;
+  if (key !== lkey) { lkey = key; if (lholder) lst.sc.remove(lholder); lholder = frameGun(lst, g, k); lst.sc.add(lholder); $('lname').textContent = k ? itemName(g, k) : GUNS[g].n; }
+  lholder.rotation.y = -Math.PI / 2 + Math.sin(performance.now() / 2200) * .45; lst.r.render(lst.sc, lst.cam); })();
+const hcss = document.createElement('style'); hcss.textContent = `
+#lobby{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(115deg,transparent 58%,#f09a3512 58% 66%,transparent 66%),radial-gradient(ellipse at 58% 55%,#27405e,#0c121c 55%,#07090d)}
+#lword{position:absolute;left:58%;top:18%;transform:translateX(-50%);font:900 15vw/1 system-ui;letter-spacing:.06em;color:#ffffff0a;white-space:nowrap}
+#lgun{position:absolute;left:58%;top:50%;transform:translate(-50%,-50%);width:min(66vw,140vh)!important;height:auto!important;aspect-ratio:15/7}
+#lname{position:absolute;left:58%;bottom:17%;transform:translateX(-50%);color:#dfe8f5;font-size:16px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
+#ui #menu{background:none!important}#lname{color:#fff!important;z-index:1}
+@media (max-height:520px){#lname{bottom:8%;font-size:12px;left:50%}}
+`; document.head.appendChild(hcss);
 })();
 </script></body></html>
