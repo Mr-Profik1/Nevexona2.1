@@ -4531,7 +4531,7 @@ function initSpeech() {
   } catch (e) { speechOK = false; }
   return speechOK;
 }
-function speak(text, pitch = 1, rate = 1, quiet = false) {
+function speak(text, pitch = 1, rate = 1, quiet = false) { return;
   if (!voiceOn || muted || !AC || !tapped || !initSpeech()) return;
   try {
     const ss = window.speechSynthesis; if (quiet && (ss.speaking || ss.pending)) return; ss.cancel();
@@ -4850,7 +4850,7 @@ function initGame() {
   let mid = null, lid = null, lx = 0, ly = 0, sx = 0, sy = 0, fid = null; const hud = $('hud'); hud.style.pointerEvents = 'auto'; hud.style.touchAction = 'none';
   hud.addEventListener('pointerdown', e => { e.preventDefault(); audioOn(); if (e.target.closest('#comms')) return; const b = e.target.closest('button,#ammo'), id = b && b.id; if (id === 'relb') return reload(); if (id === 'nade') return throwNade(); if (id === 'str') return airstrike(); if (id === 'ammo') return swap(); if (id === 'adsb') ads = !ads; if (id === 'jumpb') { jumpQ = true; return; } if (id === 'duckb') { crouch = !crouch; $('duckb').classList.toggle('on', crouch); return; } if (id === 'pauseb') { togglePause(true); return; } if (id === 'fire' || id === 'firel') { fireHeld = fireTap = true; fid = e.pointerId; }
     const cx = readPoint(e), cy = py, gw = root.clientWidth || innerWidth, gh = root.clientHeight || innerHeight;
-    if (!id && (SET.hand === 'left' ? cx > gw * .55 : cx < gw * .45) && cy > gh * .3 && mid === null) { mid = e.pointerId; if (CTL.fixed) { const c = ctlPos('stick'); sx = c[0] * gw / 100; sy = c[1] * gh / 100; const x = (cx - sx) / (46 * c[2]), y = (cy - sy) / (46 * c[2]), l = Math.max(1, Math.hypot(x, y)); moveX = x / l; moveY = -y / l; $('nub').style.transform = 'translate(' + moveX * 40 + 'px,' + -moveY * 40 + 'px)'; } else { sx = cx; sy = cy; $('stick').style.cssText = 'left:' + sx + 'px!important;top:' + sy + 'px!important'; } } else if (lid === null || id === 'fire' || id === 'firel') { lid = e.pointerId; lx = cx; ly = cy; } });
+    if (!id && (SET.hand === 'left' ? cx > gw * .55 : cx < gw * .45) && cy > gh * CTL.zy / 100 && mid === null) { mid = e.pointerId; if (CTL.fixed) { const c = ctlPos('stick'); sx = c[0] * gw / 100; sy = c[1] * gh / 100; const x = (cx - sx) / (46 * c[2]), y = (cy - sy) / (46 * c[2]), l = Math.max(1, Math.hypot(x, y)); moveX = x / l; moveY = -y / l; $('nub').style.transform = 'translate(' + moveX * 40 + 'px,' + -moveY * 40 + 'px)'; } else { sx = cx; sy = cy; $('stick').style.cssText = 'left:' + sx + 'px!important;top:' + sy + 'px!important'; } } else if (lid === null || id === 'fire' || id === 'firel') { lid = e.pointerId; lx = cx; ly = cy; } });
   addEventListener('pointermove', e => { if (e.pointerId === mid) { const cx = readPoint(e), cy = py, x = (cx - sx) / (46 * ctlPos('stick')[2]), y = (cy - sy) / (46 * ctlPos('stick')[2]), l = Math.max(1, Math.hypot(x, y)); moveX = x / l; moveY = -y / l; $('nub').style.transform = 'translate(' + moveX * 40 + 'px,' + -moveY * 40 + 'px)'; } else if (e.pointerId === lid && !P.dead && !paused) { const cx = readPoint(e), cy = py, k = .0062 * aimSlow * camera.fov / 72 * SET.sens; P.yaw -= (cx - lx) * k; P.pitch = clamp(P.pitch - (cy - ly) * k * .8, -1.2, 1.2); lx = cx; ly = cy; } });
   const up = e => { if (e.pointerId === fid) { fireHeld = false; fid = null; } if (e.pointerId === mid) { mid = null; moveX = moveY = 0; $('nub').style.transform = ''; $('stick').style.cssText = ''; } if (e.pointerId === lid) lid = null; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('keydown', e => { if (splashOn) return; keys[e.code] = true; if (e.repeat) return; if (e.code === 'Escape') { if (document.querySelector('.tscr.on')) closeTopScreen(); else if (mode === 'play' && !P.dead) togglePause(); return; } if (mode === 'cut') { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); endCut(true); } return; }
@@ -5718,7 +5718,7 @@ const MATCH_TIME = 600;
 const BOT_GUNS = ['ar', 'ar', 'car', 'smg', 'smg', 'sg', 'dmr', 'lmg', 'br'];
 const BOT_NAMES = ['Гранит', 'Шторм', 'Ворон', 'Лис', 'Барс', 'Север', 'Кремень', 'Сокол', 'Медведь', 'Рысь', 'Танк', 'Филин', 'Волк', 'Тайга', 'Ураган', 'Кобра', 'Якорь', 'Буран', 'Клин', 'Штиль'];
 const BOT_DIFF = [{ n: 'Новички', react: .75, acc: .24, turn: 4 }, { n: 'Бойцы', react: .45, acc: .38, turn: 7 }, { n: 'Ветераны', react: .24, acc: .55, turn: 11 }];
-const TEAM_COL = ['#4ea3ff', '#ff5a44'], TEAM_NAME = ['Синие', 'Красные'];
+const TEAM_COL = ['#4ea3ff', '#ffb347'], TEAM_NAME = ['Спецназ', 'Террористы'];
 const POINTS = [{ n: 'А', x: AX - 24, z: AZ - 25 }, { n: 'Б', x: AX, z: AZ }, { n: 'В', x: AX + 24, z: AZ + 25 }];
 const num = (v, a, b) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : 0; };
 const solo = () => NET.mode === 'ffa' || NET.mode === 'gun';
@@ -5930,7 +5930,7 @@ function storyFrame(dt) {
 function netPlayer(id, name, team, bot) {
   let p = NET.players.get(id); if (p) return p; if (id === NET.id) return null;
   p = { id, name: nick(name), team: team | 0, isBot: !!bot, kills: 0, deaths: 0, to: null, x: AX, z: AZ, y: 0, yaw: 0, pitch: 0, duck: 0, speed: 0, dead: true, deadT: 9, wid: 'ar', skin: '', seen: 0, shotT: 9 };
-  p.view = makeSoldierView(solo() ? '#d9c9b4' : p.team ? '#ff9c8c' : '#9cc4ff'); p.view.root.visible = false; scene.add(p.view.root);
+  p.view = makeSoldierView(solo() ? '#d9c9b4' : p.team ? '#d9a56a' : '#6d8cc0'); p.view.root.visible = false; scene.add(p.view.root);
   p.fl = new THREE.Sprite(flashMat); p.fl.scale.setScalar(.6); p.fl.visible = false; scene.add(p.fl);
   p.tag = document.createElement('div'); p.tag.textContent = p.name; p.tag.style.color = solo() ? '#f4e9da' : TEAM_COL[p.team]; $('netnames').appendChild(p.tag);
   NET.players.set(id, p); return p;
@@ -6268,7 +6268,7 @@ function hostPeer(isPublic, done) {
 function createMatch(o) {
   netLeave();
   Object.assign(NET, { host: true, offline: o.vis === 'off', mode: o.mode, size: o.size, bots: o.bots, diff: o.diff, room: o.room, name: o.name, id: 'host', code: '' });
-  const go = () => { NET.team = 0; netStart(); balanceBots(); stockDrops(); };
+  const go = () => { NET.team = solo() ? 0 : Snapp.load('side', 0); netStart(); balanceBots(); stockDrops(); };
   if (NET.offline) return go();
   if (!window.Peer) return netFail('Модуль сети не загрузился');
   $('netmsg').textContent = 'Создаю матч…';
@@ -6964,11 +6964,12 @@ setInterval(() => { if (!NET.on || NET.mode !== 'gun') return; nadeN = 0; strike
 
 const QUICK = [['team', 'Командный бой', '5 на 5, до 40 убийств'], ['gun', 'Гонка вооружений', 'Убил — получил следующее оружие'], ['ffa', 'Все против всех', 'Каждый сам за себя'], ['dom', 'Захват точек', 'Удерживай А, Б и В']];
 const nickName = () => Snapp.load('nick', '') || 'Player' + (100 + Math.random() * 900 | 0);
-const matchOpts = (m, vis) => ({ mode: m, size: m === 'team' || m === 'dom' ? 5 : 8, bots: true, diff: SET.diff, vis, room: MODES[m].n, name: nickName() });
-function offlineMatch(m) { createMatch(matchOpts(m, 'off')); say('Нет связи: матч с ботами', 4); }
+const matchOpts = (m, vis) => ({ mode: m, size: m === 'team' || m === 'dom' ? 5 : 8, bots: vis === 'off', diff: SET.diff, vis, room: MODES[m].n, name: nickName() });
+function offlineMatch(m) { netLeave(); openScreen('qplay'); $('qmsg').textContent = 'Нет связи с сервером. Проверь интернет или выбери тренировку.'; }
+let training = false;
 let search = 0;
 function quickPlay(m) {
-  const token = ++search; stopProbe(); $('qmsg').textContent = 'Ищем матч…'; NET.want = m;
+  const token = ++search; stopProbe(); NET.want = m; if (training) return createMatch(matchOpts(m, 'off')); $('qmsg').textContent = 'Ищем игроков…';
   if (!window.Peer || !navigator.onLine) return offlineMatch(m);
   const peer = probe = new window.Peer(peerOpts()), found = [];
   let finished = false;
@@ -7026,7 +7027,7 @@ topnav.addEventListener('click', e => { const b = e.target.closest('button'); if
   if (n === 'set') openSettings('menu');
   if (n === 'play') { $('qmsg').textContent = ''; openScreen('qplay'); } });
 setInterval(() => { topnav.style.display = mode === 'menu' ? 'flex' : 'none'; $('navmoney').textContent = BANK.coins + ' S-Coin';
-  if (!$('shop').classList.contains('on') && !document.querySelector('.tscr.on')) navAt = 'home';
+  if (!$('shop').classList.contains('on') && !document.querySelector('.tscr.on') && !$('bpass')?.classList.contains('on') && !$('netbox').classList.contains('on')) navAt = 'home';
   for (const b of topnav.querySelectorAll('button')) b.classList.toggle('on', b.dataset.n === navAt); }, 150);
 if (!Snapp.load('ultra', 0)) { Snapp.save('ultra', 1); SET.qual = PC ? 3 : 2; saveSet(); applyQuality(); }
 const ncss = document.createElement('style'); ncss.textContent = `
@@ -7090,7 +7091,7 @@ side.addEventListener('pointerdown', e => e.stopPropagation());
 $('lcase').onclick = () => topnav.querySelector('[data-n=shop]').click();
 let lst = null, man = null, lt = 0;
 (function show(ts) { requestAnimationFrame(show);
-  const on = mode === 'menu', free = on && !$('shop')?.classList.contains('on') && !document.querySelector('.tscr.on');
+  const on = mode === 'menu', free = on && !$('shop')?.classList.contains('on') && !document.querySelector('.tscr.on') && !$('bpass')?.classList.contains('on') && !$('netbox').classList.contains('on');
   lobby.style.display = on ? 'block' : 'none'; side.style.display = free ? 'flex' : 'none'; if (!free) return;
   const dt = Math.min(.05, (ts - lt) / 1000 || .016); lt = ts;
   const k = BANK.eq.m4 || '';
@@ -7100,7 +7101,7 @@ let lst = null, man = null, lt = 0;
   if (!lst) { lst = studio(c, w, h, false); lst.r.setPixelRatio(Math.min(devicePixelRatio, 2)); man = makeSoldierView(); man.root.rotation.y = Math.PI + .45; lst.sc.add(man.root);
     const rim = new THREE.DirectionalLight(0x4da3ff, 2.2); rim.position.set(-3, 2, -2); lst.sc.add(rim); }
   lst.r.setSize(w, h, false); lst.cam.aspect = w / h; lst.cam.updateProjectionMatrix(); lst.cam.position.set(0, 1.15, 4.9); lst.cam.lookAt(0, .92, 0);
-  man.root.updateMatrixWorld(true); poseSoldier(man, dt, 0, 'ar', k, 0, true); lst.r.render(lst.sc, lst.cam);
+  man.root.rotation.y = spin; for (const q of man.mats) q.color.set(side_ ? '#d9a56a' : '#6d8cc0'); man.root.updateMatrixWorld(true); poseSoldier(man, dt, 0, 'ar', k, 0, true); lst.r.render(lst.sc, lst.cam);
   $('lname').textContent = k ? itemName('m4', k) : GUNS.m4.n; })(0);
 const hcss = document.createElement('style'); hcss.textContent = `
 #lobby{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 22% 7% at 52% 89%,#4da3ff55,transparent 70%),linear-gradient(#0000 78%,#05070a),radial-gradient(ellipse at 52% 45%,#223650,#0d131d 55%,#07090d)}
@@ -7116,9 +7117,9 @@ const hcss = document.createElement('style'); hcss.textContent = `
 
 // ---------- настраиваемое управление ----------
 // id: [название, x%, y%, масштаб]
-const CTL_DEF = { stick: ['Джойстик', 14, 74, 1.2], fire: ['Огонь', 86, 66, 1.3], firel: ['Огонь (лев.)', 7, 38, 1], adsb: ['Прицел', 94, 45, 1], jumpb: ['Прыжок', 95, 70, 1], duckb: ['Присесть', 93, 89, 1],
-  relb: ['Заряд', 76, 87, 1], nade: ['Граната', 66, 87, 1], str: ['Удар', 57, 87, 1], ammo: ['Сменить оружие', 47, 89, 1], pauseb: ['Пауза', 96, 23, 1], tinspect: ['Осмотр', 75, 8, 1], tsight: ['Оптика', 84, 8, 1], tscore: ['Таблица', 5, 24, 1], tdrop: ['Выбросить', 65, 8, 1] };
-let CTL = Object.assign({ pos: {}, op: 80, fixed: false }, Snapp.load('ctl', {}));
+const CTL_DEF = { stick: ['Джойстик', 12, 72, 1.15], fire: ['Огонь', 85, 58, 1.25], firel: ['Огонь (лев.)', 7, 47, 1], adsb: ['Прицел', 70, 76, 1.1], relb: ['Заряд', 81, 82, 1.1], jumpb: ['Прыжок', 94, 63, 1.2], duckb: ['Присесть', 94, 87, 1.2],
+  nade: ['Граната', 94, 39, 1], ammo: ['Сменить оружие', 49, 88, 1], str: ['Удар', 31, 88, 1], pauseb: ['Пауза', 96, 23, 1], tinspect: ['Осмотр', 75, 8, 1], tsight: ['Оптика', 84, 8, 1], tscore: ['Таблица', 5, 24, 1], tdrop: ['Выбросить', 65, 8, 1] };
+let CTL = Object.assign({ pos: {}, op: 80, fixed: false, zy: 35 }, Snapp.load('ctl2', {}));
 const ctlPos = id => CTL.pos[id] || CTL_DEF[id].slice(1);
 (function addLeftFire() { if (!$('fire')) return setTimeout(addLeftFire, 300); const fl = document.createElement('button'); fl.id = 'firel'; fl.innerHTML = $('fire').innerHTML; $('hud').appendChild(fl); })();
 const ctlCss = document.createElement('style'); document.head.appendChild(ctlCss);
@@ -7128,37 +7129,102 @@ function applyCtl() {
     Object.keys(CTL_DEF).map(id => { const [x, y, k] = ctlPos(id); return `#ui #${id}{position:absolute!important;left:${x}%!important;top:${y}%!important;right:auto!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%) scale(${k})!important;opacity:${CTL.op / 100}!important}`; }).join('');
 }
 const ed = document.createElement('div'); ed.id = 'ctled';
-ed.innerHTML = '<div id="ctlbar"><b id="ctlname">Перетащи кнопку</b><label>Размер<input type="range" id="ctlsize" min="60" max="200"></label><label>Прозрачность<input type="range" id="ctlop" min="20" max="100"></label><button id="ctlfix"></button><button id="ctlreset">Сброс</button><button id="ctlok">Готово</button></div>';
+ed.innerHTML = '<div class="zl zv"></div><div class="zl zh" id="zh"><button id="zhandle">&#9650;<br>&#9660;</button></div><span class="zt" style="left:8%;top:9%">Зона стрельбы</span><span class="zt" id="ztm" style="left:8%">Зона передвижения</span>' +
+  '<div id="ctltop"><button id="ctlok">Применить</button><button id="ctlreset">По умолчанию</button><button id="ctlclose">Закрыть</button></div>' +
+  '<div id="ctlbar"><b id="ctlname"></b><label>Размер<input type="range" id="ctlsize" min="60" max="200"></label><label>Прозрачность<input type="range" id="ctlop" min="20" max="100"></label><button id="ctlfix"></button></div>';
 ui.appendChild(ed);
-let sel = null, drag = null;
-const saveCtl = () => { Snapp.save('ctl', CTL); applyCtl(); drawCtl(); };
+let sel = null, drag = null, backup = '';
+const CTL_ICON = { ammo: GUNSVG.ar, tinspect: 'Осмотр', tsight: 'Оптика', tscore: 'Таблица', tdrop: 'Выбросить', stick: '<i>&#9650;</i><i>&#9654;</i><i>&#9660;</i><i>&#9664;</i>' };
+const ctlIcon = id => { if (CTL_ICON[id]) return CTL_ICON[id]; const b = $(id === 'firel' ? 'fire' : id), v = b && b.querySelector('svg'); return v ? v.outerHTML : CTL_DEF[id][0]; };
 function drawCtl() {
-  for (const id in CTL_DEF) { let d = $('ed_' + id); if (!d) { d = document.createElement('div'); d.id = 'ed_' + id; d.dataset.c = id; d.className = 'edb' + (id === 'stick' ? ' big' : id === 'fire' ? ' mid' : ''); d.textContent = CTL_DEF[id][0]; ed.appendChild(d); }
+  for (const id in CTL_DEF) { let d = $('ed_' + id); if (!d) { d = document.createElement('div'); d.id = 'ed_' + id; d.dataset.c = id; d.className = 'edb ' + id; d.innerHTML = ctlIcon(id); ed.appendChild(d); }
     const [x, y, k] = ctlPos(id); d.style.cssText = `left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(${k});opacity:${Math.max(.45, CTL.op / 100)}`; d.classList.toggle('on', id === sel); }
+  $('zh').style.top = CTL.zy + '%'; $('ztm').style.top = 'calc(' + CTL.zy + '% + 10px)';
   $('ctlname').textContent = sel ? CTL_DEF[sel][0] : 'Перетащи кнопку'; $('ctlsize').value = sel ? ctlPos(sel)[2] * 100 : 100; $('ctlsize').disabled = !sel; $('ctlop').value = CTL.op;
   $('ctlfix').textContent = 'Джойстик: ' + (CTL.fixed ? 'на месте' : 'плавающий');
 }
-ed.addEventListener('pointerdown', e => { e.stopPropagation(); const id = e.target.dataset && e.target.dataset.c; if (!id) return; e.preventDefault(); sel = id; drag = e.pointerId; drawCtl(); });
-addEventListener('pointermove', e => { if (e.pointerId !== drag || !sel) return; const x = readPoint(e), y = py, w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
-  CTL.pos[sel] = [clamp(x / w * 100, 3, 97), clamp(y / h * 100, 5, 95), ctlPos(sel)[2]]; drawCtl(); });
-const ctlUp = e => { if (e.pointerId === drag) { drag = null; saveCtl(); } }; addEventListener('pointerup', ctlUp); addEventListener('pointercancel', ctlUp);
-$('ctlsize').oninput = e => { if (!sel) return; const [x, y] = ctlPos(sel); CTL.pos[sel] = [x, y, e.target.value / 100]; saveCtl(); };
-$('ctlop').oninput = e => { CTL.op = +e.target.value; saveCtl(); };
-$('ctlfix').onclick = () => { CTL.fixed = !CTL.fixed; saveCtl(); };
-$('ctlreset').onclick = () => { CTL = { pos: {}, op: 80, fixed: false }; sel = null; saveCtl(); };
-$('ctlok').onclick = () => { ed.classList.remove('on'); sel = null; };
-const openCtl = () => { ed.classList.add('on'); drawCtl(); };
+ed.addEventListener('pointerdown', e => { e.stopPropagation(); const t = e.target.closest('.edb,#zhandle'); if (!t) return; e.preventDefault(); if (t.id !== 'zhandle') sel = t.dataset.c; drag = { p: e.pointerId, zone: t.id === 'zhandle' }; drawCtl(); });
+addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.p) return; const x = readPoint(e), y = py, w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
+  if (drag.zone) CTL.zy = clamp(y / h * 100, 20, 70); else CTL.pos[sel] = [clamp(x / w * 100, 3, 97), clamp(y / h * 100, 5, 95), ctlPos(sel)[2]]; drawCtl(); });
+const ctlUp = e => { if (drag && e.pointerId === drag.p) drag = null; }; addEventListener('pointerup', ctlUp); addEventListener('pointercancel', ctlUp);
+$('ctlsize').oninput = e => { if (!sel) return; const [x, y] = ctlPos(sel); CTL.pos[sel] = [x, y, e.target.value / 100]; drawCtl(); };
+$('ctlop').oninput = e => { CTL.op = +e.target.value; drawCtl(); };
+$('ctlfix').onclick = () => { CTL.fixed = !CTL.fixed; drawCtl(); };
+$('ctlreset').onclick = () => { CTL = { pos: {}, op: 80, fixed: false, zy: 35 }; sel = null; drawCtl(); };
+const closeCtl = () => { ed.classList.remove('on'); sel = null; drag = null; };
+$('ctlok').onclick = () => { Snapp.save('ctl2', CTL); applyCtl(); closeCtl(); };
+$('ctlclose').onclick = () => { CTL = JSON.parse(backup); closeCtl(); };
+const openCtl = () => { backup = JSON.stringify(CTL); ed.classList.add('on'); drawCtl(); };
 if (!PC) {
   const row = document.createElement('div'); row.className = 'setrow'; row.innerHTML = '<label>Управление</label><button id="ctlopen">Настроить кнопки</button>';
   const first = $('ssens').closest('.setrow') || $('ssens').parentElement; first.parentElement.insertBefore(row, first); $('ctlopen').onclick = openCtl;
 }
 applyCtl();
 const ecss = document.createElement('style'); ecss.textContent = `
-#ctled{display:none;position:absolute;inset:0;z-index:60;background:#0b0f16f2;pointer-events:auto;touch-action:none}#ctled.on{display:block}
-#ctlbar{position:absolute;left:50%;top:18%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:min(420px,60%);padding:10px;background:#161c26;border-radius:6px;color:#fff;font-size:13px;z-index:2}
-#ctlbar b{width:100%;text-align:center}#ctlbar label{display:flex;gap:6px;align-items:center}#ctlbar input{width:110px}#ui #ctlbar button{height:34px;padding:0 12px}
-.edb{position:absolute;width:52px;height:52px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff1f;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:none}
-.edb.big{width:112px;height:112px;font-size:12px}.edb.mid{width:72px;height:72px;font-size:11px}.edb.on{border-color:#f09a35;background:#f09a3555}
+#ctled{display:none;position:absolute;inset:0;z-index:60;background:#1c2024;pointer-events:auto;touch-action:none;color:#fff}#ctled.on{display:block}
+#ctltop{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;background:#101214;z-index:3}
+#ui #ctltop button{height:42px;padding:0 22px;background:none;border:0;border-radius:0;color:#fff;font-weight:700;text-transform:uppercase;font-size:13px;clip-path:none}#ui #ctltop #ctlok{color:#f09a35}
+#ctlbar{position:absolute;left:50%;top:48px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;white-space:nowrap;padding:6px 12px;background:#101214cc;font-size:12px;z-index:3}
+#ctlbar b{min-width:96px}#ctlbar label{display:flex;gap:6px;align-items:center}#ctlbar input{width:90px}#ui #ctlbar button{height:30px;padding:0 10px;font-size:12px}
+.zl{position:absolute;pointer-events:none}.zv{left:50%;top:84px;bottom:0;border-left:2px dashed #ffffff33}.zh{left:0;width:50%;border-top:2px dashed #ffffff33}
+#ui #zhandle{position:absolute;left:45%;top:-19px;width:44px;height:36px;padding:0;pointer-events:auto;touch-action:none;background:#8b9199;border:0;border-radius:3px;color:#fff;font-size:9px;line-height:11px;clip-path:none}
+.zt{position:absolute;font-size:11px;color:#ffffff77;pointer-events:none}
+.edb{position:absolute;width:52px;height:52px;border-radius:50%;border:1.5px solid #ffffff66;background:#0004;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:none;z-index:2}
+.edb svg{width:56%;height:56%;pointer-events:none;fill:none;stroke:#fff;stroke-width:1.8}.edb.fire,.edb.firel{background:#e5432a44}.edb.fire{width:68px;height:68px}
+.edb.ammo{width:120px;height:40px;border-radius:20px}.edb.ammo svg{width:80%;height:80%;fill:#fff}
+.edb.stick{width:96px;height:96px;border-width:3px}.edb.stick i{position:absolute;font-style:normal;font-size:9px;pointer-events:none}.edb.stick i:nth-child(1){top:2px}.edb.stick i:nth-child(2){right:3px}.edb.stick i:nth-child(3){bottom:2px}.edb.stick i:nth-child(4){left:3px}
+.edb.on{border-color:#f0c24a;box-shadow:0 0 0 2px #f0c24a66}
 `; document.head.appendChild(ecss);
+
+// ---------- лобби: стороны, вращение, друзья, боевой пропуск ----------
+qd.querySelector('h2').insertAdjacentHTML('afterend', '<div id="qkind"><button data-t="0">Матч с игроками</button><button data-t="1">Тренировка с ботами</button></div>');
+const drawKind = () => { for (const b of $('qkind').children) b.classList.toggle('on', +b.dataset.t === +training); };
+$('qkind').onclick = e => { const b = e.target.closest('button'); if (b) { training = !!+b.dataset.t; $('qmsg').textContent = ''; drawKind(); } }; drawKind();
+setInterval(() => { if (mode === 'play' && NET.on && !NET.offline && everyone().length < 2) say('Ждём игроков' + (NET.code ? '. Код: ' + NET.code : ''), 2); }, 1500);
+
+let side_ = Snapp.load('side', 0), spin = Math.PI + .45, spinId = null, spinX = 0;
+const sideBox = document.createElement('div'); sideBox.id = 'lteam'; sideBox.innerHTML = '<button data-s="0">Спецназ</button><button data-s="1">Террористы</button>'; ui.appendChild(sideBox);
+sideBox.addEventListener('pointerdown', e => e.stopPropagation());
+sideBox.onclick = e => { const b = e.target.closest('button'); if (b) { side_ = +b.dataset.s; Snapp.save('side', side_); SFX.click(); } };
+addEventListener('pointerdown', e => { if (mode !== 'menu' || e.target.closest('button,input,#topnav,#prof,#shop,.tscr.on,#ctled,#bpass,#netbox')) return; spinId = e.pointerId; spinX = readPoint(e); });
+addEventListener('pointermove', e => { if (e.pointerId !== spinId) return; const x = readPoint(e); spin += (x - spinX) * .012; spinX = x; });
+addEventListener('pointerup', e => { if (e.pointerId === spinId) spinId = null; });
+
+const fr = document.createElement('button'); fr.dataset.n = 'friends'; fr.textContent = 'Друзья';
+const bpb = document.createElement('button'); bpb.dataset.n = 'pass'; bpb.textContent = 'Battle Pass';
+topnav.insertBefore(bpb, topnav.querySelector('[data-n=set]')); topnav.insertBefore(fr, topnav.querySelector('[data-n=set]'));
+const PASS = [[1, 'coins', 200], [2, 'case', 'port'], [3, 'skin', 'm4:neon'], [4, 'coins', 400], [5, 'case', 'neon'], [6, 'skin', 'ak:magma'], [7, 'coins', 600], [8, 'case', 'baron'], [9, 'skin', 'smg:toxic'], [10, 'skin', 'sr:gold']];
+const bp = document.createElement('div'); bp.id = 'bpass'; ui.appendChild(bp);
+bp.addEventListener('pointerdown', e => e.stopPropagation());
+const prize = ([, t, v]) => t === 'coins' ? v + ' S-Coin' : t === 'case' ? CASES.find(c => c.id === v).n : itemName(...v.split(':'));
+function drawPass() {
+  BANK.pass = BANK.pass || [];
+  bp.innerHTML = '<h2>Battle Pass · сезон 1</h2><p>Твой уровень: ' + BANK.lvl + '. Играй, получай опыт и забирай награды.</p><div id="bpl">' + PASS.map(r => { const got = BANK.pass.includes(r[0]), ok = BANK.lvl >= r[0];
+    return `<div class="bpi ${ok ? '' : 'lock'}"><small>Уровень ${r[0]}</small>${r[1] === 'skin' ? `<img src="${thumb(...r[2].split(':'))}" alt="">` : `<span>${r[1] === 'case' ? '&#9635;' : '&#9679;'}</span>`}<b>${prize(r)}</b><button data-l="${r[0]}" ${got || !ok ? 'disabled' : ''}>${got ? 'Получено' : ok ? 'Забрать' : 'Закрыто'}</button></div>`; }).join('') + '</div>';
+}
+bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const r = PASS.find(r => r[0] === +b.dataset.l); if (!r || BANK.lvl < r[0] || BANK.pass.includes(r[0])) return;
+  BANK.pass.push(r[0]); if (r[1] === 'coins') BANK.coins += r[2]; else if (r[1] === 'case') BANK.free[r[2]] = (BANK.free[r[2]] || 0) + 1; else give(...r[2].split(':')); saveBank(); SFX.click(); drawPass(); });
+topnav.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; bp.classList.toggle('on', n === 'pass'); if (n !== 'friends') $('netbox').classList.remove('on');
+  if (n === 'pass') { navAt = 'pass'; drawPass(); } if (n === 'friends') { navAt = 'friends'; $('netbtn').click(); } });
+setInterval(() => { const free = mode === 'menu' && !$('shop').classList.contains('on') && !document.querySelector('.tscr.on') && !bp.classList.contains('on') && !$('netbox').classList.contains('on');
+  sideBox.style.display = free ? 'flex' : 'none'; if (!free) $('lside').style.display = 'none';
+  if (bp.classList.contains('on')) navAt = 'pass'; else if ($('netbox').classList.contains('on')) navAt = 'friends';
+  if (mode !== 'menu') bp.classList.remove('on'); for (const b of sideBox.children) b.classList.toggle('on', +b.dataset.s === side_); }, 120);
+const mcss = document.createElement('style'); mcss.textContent = `
+#bubbles,#comms,#lname,#menu{display:none!important}
+#lobby{background:radial-gradient(ellipse 18% 5% at 52% 86%,#f09a3566,transparent 70%),linear-gradient(transparent 70%,#05070a),linear-gradient(110deg,#121a27,#1f2d45 50%,#0a0e15)!important}
+#lman{height:86%!important}
+#lteam{position:absolute;left:52%;bottom:8px;transform:translateX(-50%);z-index:19;display:flex;gap:6px;pointer-events:auto}
+#ui #lteam button{height:34px;padding:0 16px;background:#0b0d11cc;border:1px solid #ffffff22;border-radius:3px;color:#aeb6c2;font-size:13px;clip-path:none}
+#ui #lteam button.on{color:#fff;border-color:#f09a35;background:#f09a3533}
+#ui #topnav button.play{width:170px!important;height:46px!important;font-size:17px!important}
+#qkind{display:flex;gap:6px;justify-content:center;margin:0 0 10px}#ui #qkind button{height:36px;padding:0 16px;background:#1c1f24;border-radius:3px}#ui #qkind button.on{background:#f09a35;color:#111}
+#bpass{display:none;position:absolute;left:258px;right:0;top:0;bottom:0;z-index:15;overflow:auto;padding:18px 22px 90px;background:#0d1118;color:#fff;pointer-events:auto;touch-action:pan-y}#bpass.on{display:block}
+#bpl{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;touch-action:pan-x}
+.bpi{flex:none;width:150px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#ffffff0d;border-bottom:3px solid #f09a35;border-radius:4px;text-align:center;font-size:13px}.bpi.lock{opacity:.55}.bpi img{width:100%;height:58px;object-fit:contain}.bpi span{font-size:36px;height:58px;color:#ffd45a}
+#ui .bpi button{height:32px;width:100%;font-size:12px}
+#ui #netbox{left:258px;z-index:16}
+@media (max-height:520px){#ui #topnav button{height:30px!important}#ui #topnav button.play{width:130px!important;height:38px!important;font-size:15px!important}#bpass,#ui #netbox{left:178px}#lteam{bottom:4px}}
+`; document.head.appendChild(mcss);
 })();
 </script></body></html>
