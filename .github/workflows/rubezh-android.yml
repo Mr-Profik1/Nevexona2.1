@@ -3,6 +3,8 @@ on:
   push:
     paths: ["rubezh-android/**", "rubezh-pc/index.html", ".github/workflows/rubezh-android.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -17,3 +19,10 @@ jobs:
         with:
           name: Shard2-Android
           path: rubezh-android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish download
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp rubezh-android/app/build/outputs/apk/debug/app-debug.apk Shard2.apk
+          gh release view shard2 >/dev/null 2>&1 || gh release create shard2 --title "Shard 2" --notes "Android: Shard2.apk. Windows: Shard2-Windows.zip" --latest=false --target "$GITHUB_SHA" || true
+          gh release upload shard2 Shard2.apk --clobber

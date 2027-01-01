@@ -3,6 +3,8 @@ on:
   push:
     paths: ["rubezh-pc/**", ".github/workflows/rubezh-windows.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   exe:
     runs-on: windows-latest
@@ -13,3 +15,10 @@ jobs:
         with:
           name: Shard2-Windows
           path: build/Shard2-win32-x64
+      - name: Publish download
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          (cd build && 7z a ../Shard2-Windows.zip Shard2-win32-x64 >/dev/null)
+          gh release view shard2 >/dev/null 2>&1 || gh release create shard2 --title "Shard 2" --notes "Android: Shard2.apk. Windows: Shard2-Windows.zip" --latest=false --target "$GITHUB_SHA" || true
+          gh release upload shard2 Shard2-Windows.zip --clobber
