@@ -7040,5 +7040,36 @@ const ncss = document.createElement('style'); ncss.textContent = `
 #scoins{margin-left:auto}
 @media (max-height:520px){#topnav{height:46px}#ui #shop,#ui .tscr{top:46px}#topnav b{display:none}#ui #topnav button{padding:0 9px;font-size:12px}#navmoney{display:none}#shop #skinview{width:250px!important;height:119px!important}#ui #topnav button.play{margin-left:auto;height:34px}}
 `; document.head.appendChild(ncss);
+
+// ---------- боковое меню и профиль ----------
+const prof = document.createElement('div'); prof.id = 'prof';
+prof.innerHTML = '<div id="pava"></div><div><b id="pname" title="Изменить ник"></b><small id="plvl"></small><i><u id="pbar"></u></i><small id="pmoney"></small></div>';
+ui.appendChild(prof);
+prof.addEventListener('pointerdown', e => e.stopPropagation());
+$('pname').onclick = () => { const inp = document.createElement('input'); inp.maxLength = 14; inp.value = nickName(); inp.id = 'pinput'; $('pname').replaceWith(inp); inp.focus();
+  inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); };
+  inp.onblur = () => { const v = inp.value.replace(/[<>&]/g, '').trim(); if (v) Snapp.save('nick', v); const b = document.createElement('b'); b.id = 'pname'; b.title = 'Изменить ник'; b.onclick = inp._click; inp.replaceWith(b); }; inp._click = prof._click; };
+prof._click = $('pname').onclick;
+if (!Snapp.load('nick', '')) Snapp.save('nick', nickName());
+setInterval(() => { prof.style.display = mode === 'menu' ? 'flex' : 'none'; if (mode !== 'menu') return;
+  const r = rankOf(xp), n = nickName();
+  if ($('pname')) $('pname').textContent = n; $('pava').textContent = n[0].toUpperCase();
+  $('plvl').textContent = 'Уровень ' + BANK.lvl + ' · ' + RANKS[r] + ' · ' + BANK.xp + '/' + xpNeed(BANK.lvl);
+  { const e = $('rk').parentElement.parentElement; if (e && e.id !== 'menu') e.style.visibility = 'hidden'; }
+  $('pbar').style.width = BANK.xp / xpNeed(BANK.lvl) * 100 + '%'; $('pmoney').textContent = BANK.coins + ' жетонов'; }, 250);
+const lcss = document.createElement('style'); lcss.textContent = `
+#prof{position:absolute;left:14px;top:12px;width:230px;z-index:21;display:flex;gap:10px;padding:10px;background:#0b0d11e6;border-radius:6px;pointer-events:auto;color:#fff}
+#pava{width:46px;height:46px;flex:none;border-radius:4px;background:#f09a35;color:#111;font:800 24px/46px system-ui;text-align:center}
+#prof>div:last-child{flex:1;min-width:0}#pname{display:block;font-size:16px;cursor:pointer}#pinput{width:100%;font-size:15px}
+#prof small{display:block;font-size:11px;color:#aeb6c2;margin-top:2px}#pmoney{color:#ffd45a!important}
+#prof i{display:block;height:4px;background:#ffffff22;margin-top:5px}#prof u{display:block;height:100%;background:#f09a35}
+#topnav{top:0;bottom:0;right:auto;width:258px;height:auto;flex-direction:column;justify-content:center;align-items:stretch;padding:110px 14px 90px;gap:4px;border:0;border-right:1px solid #ffffff18;background:linear-gradient(90deg,#0b0d11f2,#0b0d11b0);overflow:hidden}
+#topnav b,#navmoney{display:none}
+#ui #topnav button{height:46px;flex:none;text-align:left;border-bottom:0;border-left:3px solid transparent}
+#ui #topnav button.on{border-left-color:#f09a35}
+#ui #topnav button.play{position:absolute;left:14px;right:14px;bottom:16px;height:58px;margin:0;text-align:center;font-size:20px}
+#ui #shop,#ui .tscr{top:0;left:258px}
+@media (max-height:520px){#prof{width:150px;left:8px;top:6px;padding:6px}#pava{display:none}#topnav{width:178px;padding:82px 8px 60px;gap:0}#ui #topnav button{height:34px;font-size:12px}#ui #topnav button.play{left:8px;right:8px;bottom:8px;height:44px;font-size:17px}#ui #shop,#ui .tscr{top:0;left:178px}}
+`; document.head.appendChild(lcss);
 })();
 </script></body></html>
