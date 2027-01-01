@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Рубеж</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0806}#game{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}</style></head><body><div id="game"></div><script>(function(){
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Shard 2</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0806}#game{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}</style></head><body><div id="game"></div><script>(function(){
 var K='pr_';
 function rd(k,d){try{var v=localStorage.getItem(K+k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
@@ -6406,7 +6406,7 @@ function showEnd(winner) {
   const coins = (won ? 250 : 100) + NET.kills * 10; earn(coins); quest('match');
   const q = byId(winner);
   $('netendT').textContent = draw ? 'Ничья' : won ? 'Победа!' : solo() ? 'Победил ' + (q ? q.name : '?') : 'Поражение';
-  $('netendS').textContent = (solo() ? '' : TEAM_NAME[0] + ' ' + NET.score[0] + ' : ' + NET.score[1] + ' ' + TEAM_NAME[1] + ' · ') + 'награда ' + coins + ' жетонов';
+  $('netendS').textContent = (solo() ? '' : TEAM_NAME[0] + ' ' + NET.score[0] + ' : ' + NET.score[1] + ' ' + TEAM_NAME[1] + ' · ') + 'награда ' + coins + ' S-Coin';
   fillBoard($('netendB'));
   $('netagain').style.display = NET.host ? '' : 'none';
   $('netendW').textContent = NET.host ? '' : 'Хост может начать ещё раз';
@@ -6725,8 +6725,8 @@ function callout(id, dist = 0) { return;
   const now = performance.now(); if (now - calloutAt < 5000 || dist > 45) return;
   calloutAt = now; voxPlay(id, clamp(1 - dist / 60, .3, .85), true);
 }
-// ---------- жетоны, уровни, задания дня, кейсы и скины на конкретное оружие ----------
-// Жетоны зарабатываются только в игре, за настоящие деньги ничего не продаётся.
+// ---------- S-Coin, уровни, задания дня, кейсы и скины на конкретное оружие ----------
+// S-Coin зарабатываются только в игре, за настоящие деньги ничего не продаётся.
 // guns: какое оружие может выпасть; odds: шансы редкостей
 const CASES = [
   { id: 'neon', n: 'Неоновый кейс', price: 600, color: '#00f0ff', guns: ['m4', 'ak', 'smg', 'sg', 'sr', 'pt'], odds: { blue: 20, purple: 40, pink: 27, red: 10, gold: 3 } },
@@ -6829,7 +6829,7 @@ function showPreview(gunk, skin) {
 const itemName = (g, s) => GUNS[g].n + ' | ' + skinById(s).n;
 function give(g, s) {
   const id = itemId(g, s);
-  if (BANK.own.includes(id)) { const back = Math.round(RARITY[skinById(s).r].price * .2); BANK.coins += back; saveBank(); return 'Уже есть, возвращено ' + back + ' жетонов'; }
+  if (BANK.own.includes(id)) { const back = Math.round(RARITY[skinById(s).r].price * .2); BANK.coins += back; saveBank(); return 'Уже есть, возвращено ' + back + ' S-Coin'; }
   BANK.own.push(id); saveBank(); return 'Добавлено в инвентарь';
 }
 function rollCase(c) {
@@ -6858,7 +6858,7 @@ function openCase(c) {
 
 function drawShop() {
   questDay();
-  $('scoins').textContent = 'Уровень ' + BANK.lvl + ' (' + BANK.xp + '/' + xpNeed(BANK.lvl) + ') · Жетоны: ' + BANK.coins;
+  $('scoins').textContent = 'Уровень ' + BANK.lvl + ' (' + BANK.xp + '/' + xpNeed(BANK.lvl) + ') · S-Coin: ' + BANK.coins;
   $('sfps').textContent = 'FPS: ' + (BANK.fps ? 'вкл' : 'выкл'); $('smusic').textContent = 'Музыка: ' + (musicOn ? 'вкл' : 'выкл');
   for (const b of $('shop').querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === shopTab);
   for (const b of $('shop').querySelectorAll('[data-gun]')) b.classList.toggle('on', b.dataset.gun === shopGun);
@@ -6878,7 +6878,7 @@ function shopUI() {
   const d = document.createElement('div');
   d.innerHTML = `<button id="shopbtn">Магазин</button><div id="shop">
 <div class="srow"><button data-tab="inv">Инвентарь</button><button data-tab="cases">Кейсы</button><button data-tab="store">Все скины</button><button data-tab="mine">Мои скины</button><button data-tab="sights">Прицелы</button><b id="scoins"></b><button id="smusic"></button><button id="sfps"></button><button id="sshut">Назад</button></div>
-<div id="reelbox"><div id="reel"></div></div><div class="srow"><canvas id="skinview"></canvas><div id="snote">За убийства дают жетоны и опыт, за новый уровень бесплатный кейс.</div></div>
+<div id="reelbox"><div id="reel"></div></div><div class="srow"><canvas id="skinview"></canvas><div id="snote">За убийства дают S-Coin и опыт, за новый уровень бесплатный кейс.</div></div>
 <div class="srow" id="sguns">${Object.entries(GUNS).map(([k, G]) => [k, G.n]).map(([k, n]) => `<button data-gun="${k}">${n}</button>`).join('')}</div><div class="scards" id="scards"></div></div>`;
   ui.appendChild(d);
   const fps = document.createElement('div'); fps.id = 'fpsbox'; ui.appendChild(fps);
@@ -7009,13 +7009,13 @@ const ny = document.createElement('div'); ny.textContent = 'С Новым 2027 �
 (function fall() { requestAnimationFrame(fall); const show = mode === 'menu'; snow.style.display = show ? '' : 'none'; if (!show) return;
   const w = snow.width = snow.clientWidth, h = snow.height = snow.clientHeight, g = snow.getContext('2d'); g.fillStyle = '#ffffffcc';
   for (const f of flakes) { f[1] = (f[1] + f[2] * .0007) % 1; g.beginPath(); g.arc((f[0] + Math.sin(f[1] * 9 + f[2]) * .01) * w, f[1] * h, f[2], 0, 7); g.fill(); } })();
-const h1 = document.querySelector('#menu h1'); if (h1) h1.textContent = 'Рубеж';
+const h1 = document.querySelector('#menu h1'); if (h1) h1.textContent = 'Shard 2';
 $('go').textContent = 'Играть';
 new MutationObserver(() => { if ($('go').textContent !== 'Играть') $('go').textContent = 'Играть'; for (const b of document.querySelectorAll('#menu .mrow button')) if (/Мисси/.test(b.textContent)) b.style.display = 'none'; }).observe($('menu'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
 
 // ---------- верхнее меню ----------
 const topnav = document.createElement('div'); topnav.id = 'topnav';
-topnav.innerHTML = '<b>РУБЕЖ</b><button data-n="home">Главная</button><button data-n="inv">Инвентарь</button><button data-n="shop">Магазин</button><button data-n="arms">Арсенал</button><button data-n="set">Настройки</button><span id="navmoney"></span><button data-n="play" class="play">ИГРАТЬ</button>';
+topnav.innerHTML = '<b>SHARD 2</b><button data-n="home">Главная</button><button data-n="inv">Инвентарь</button><button data-n="shop">Магазин</button><button data-n="arms">Арсенал</button><button data-n="set">Настройки</button><span id="navmoney"></span><button data-n="play" class="play">ИГРАТЬ</button>';
 ui.appendChild(topnav);
 const closeAll = () => { $('shop').classList.remove('on'); openScreen(null); };
 let navAt = 'home';
@@ -7025,7 +7025,7 @@ topnav.addEventListener('click', e => { const b = e.target.closest('button'); if
   if (n === 'arms') $('abtn').click();
   if (n === 'set') openSettings('menu');
   if (n === 'play') { $('qmsg').textContent = ''; openScreen('qplay'); } });
-setInterval(() => { topnav.style.display = mode === 'menu' ? 'flex' : 'none'; $('navmoney').textContent = BANK.coins + ' жетонов';
+setInterval(() => { topnav.style.display = mode === 'menu' ? 'flex' : 'none'; $('navmoney').textContent = BANK.coins + ' S-Coin';
   if (!$('shop').classList.contains('on') && !document.querySelector('.tscr.on')) navAt = 'home';
   for (const b of topnav.querySelectorAll('button')) b.classList.toggle('on', b.dataset.n === navAt); }, 150);
 if (!Snapp.load('ultra', 0)) { Snapp.save('ultra', 1); SET.qual = PC ? 3 : 2; saveSet(); applyQuality(); }
@@ -7062,7 +7062,7 @@ setInterval(() => { prof.style.display = mode === 'menu' ? 'flex' : 'none'; if (
   if ($('pname')) $('pname').textContent = n; $('pava').textContent = n[0].toUpperCase();
   $('plvl').textContent = 'Уровень ' + BANK.lvl + ' · ' + BANK.xp + '/' + xpNeed(BANK.lvl);
   { const e = $('rk').parentElement.parentElement; if (e && e.id !== 'menu') e.style.visibility = 'hidden'; }
-  $('pbar').style.width = BANK.xp / xpNeed(BANK.lvl) * 100 + '%'; $('pmoney').textContent = BANK.coins + ' жетонов'; }, 250);
+  $('pbar').style.width = BANK.xp / xpNeed(BANK.lvl) * 100 + '%'; $('pmoney').textContent = BANK.coins + ' S-Coin'; }, 250);
 const lcss = document.createElement('style'); lcss.textContent = `
 #prof{position:absolute;left:14px;top:12px;width:230px;z-index:21;display:flex;gap:10px;padding:10px;background:#0b0d11e6;border-radius:6px;pointer-events:auto;color:#fff}
 #pava{width:46px;height:46px;flex:none;border-radius:4px;background:#f09a35;color:#111;font:800 24px/46px system-ui;text-align:center}
@@ -7094,7 +7094,7 @@ let lst = null, man = null, lt = 0;
   lobby.style.display = on ? 'block' : 'none'; side.style.display = free ? 'flex' : 'none'; if (!free) return;
   const dt = Math.min(.05, (ts - lt) / 1000 || .016); lt = ts;
   const k = BANK.eq.m4 || '';
-  $('lcoins').textContent = BANK.coins + ' жетонов'; $('lcn').textContent = BANK.free.ny ? 'Открыть бесплатно: ' + BANK.free.ny : 'Открыть';
+  $('lcoins').textContent = BANK.coins + ' S-Coin'; $('lcn').textContent = BANK.free.ny ? 'Открыть бесплатно: ' + BANK.free.ny : 'Открыть';
   if (gunParts.m4 && !$('lcimg').src) $('lcimg').src = thumb('m4', 'ny_ice');
   const c = $('lman'), w = c.clientWidth, h = c.clientHeight; if (!w || !gunParts.m4) return;
   if (!lst) { lst = studio(c, w, h, false); lst.r.setPixelRatio(Math.min(devicePixelRatio, 2)); man = makeSoldierView(); man.root.rotation.y = Math.PI + .45; lst.sc.add(man.root);

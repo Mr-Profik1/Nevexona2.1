@@ -15,5 +15,5 @@ jobs:
       - run: gradle -p rubezh-android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Rubezh-Android
+          name: Shard2-Android
           path: rubezh-android/app/build/outputs/apk/debug/app-debug.apk
