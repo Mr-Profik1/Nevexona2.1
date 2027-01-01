@@ -7027,7 +7027,7 @@ topnav.addEventListener('click', e => { const b = e.target.closest('button'); if
   if (n === 'set') openSettings('menu');
   if (n === 'play') { $('qmsg').textContent = ''; openScreen('qplay'); } });
 setInterval(() => { topnav.style.display = mode === 'menu' ? 'flex' : 'none'; $('navmoney').textContent = BANK.coins + ' S-Coin';
-  if (!$('shop').classList.contains('on') && !document.querySelector('.tscr.on') && !$('bpass')?.classList.contains('on') && !$('netbox').classList.contains('on')) navAt = 'home';
+  if (!$('shop').classList.contains('on') && !document.querySelector('.tscr.on') && !$('bpass')?.classList.contains('on') && !$('netbox')?.classList.contains('on')) navAt = 'home';
   for (const b of topnav.querySelectorAll('button')) b.classList.toggle('on', b.dataset.n === navAt); }, 150);
 if (!Snapp.load('ultra', 0)) { Snapp.save('ultra', 1); SET.qual = PC ? 3 : 2; saveSet(); applyQuality(); }
 const ncss = document.createElement('style'); ncss.textContent = `
@@ -7091,7 +7091,7 @@ side.addEventListener('pointerdown', e => e.stopPropagation());
 $('lcase').onclick = () => topnav.querySelector('[data-n=shop]').click();
 let lst = null, man = null, lt = 0;
 (function show(ts) { requestAnimationFrame(show);
-  const on = mode === 'menu', free = on && !$('shop')?.classList.contains('on') && !document.querySelector('.tscr.on') && !$('bpass')?.classList.contains('on') && !$('netbox').classList.contains('on');
+  const on = mode === 'menu', free = on && !$('shop')?.classList.contains('on') && !document.querySelector('.tscr.on') && !$('bpass')?.classList.contains('on') && !$('netbox')?.classList.contains('on');
   lobby.style.display = on ? 'block' : 'none'; side.style.display = free ? 'flex' : 'none'; if (!free) return;
   const dt = Math.min(.05, (ts - lt) / 1000 || .016); lt = ts;
   const k = BANK.eq.m4 || '';
@@ -7206,9 +7206,9 @@ bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b
   BANK.pass.push(r[0]); if (r[1] === 'coins') BANK.coins += r[2]; else if (r[1] === 'case') BANK.free[r[2]] = (BANK.free[r[2]] || 0) + 1; else give(...r[2].split(':')); saveBank(); SFX.click(); drawPass(); });
 topnav.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; bp.classList.toggle('on', n === 'pass'); if (n !== 'friends') $('netbox').classList.remove('on');
   if (n === 'pass') { navAt = 'pass'; drawPass(); } if (n === 'friends') { navAt = 'friends'; $('netbtn').click(); } });
-setInterval(() => { const free = mode === 'menu' && !$('shop').classList.contains('on') && !document.querySelector('.tscr.on') && !bp.classList.contains('on') && !$('netbox').classList.contains('on');
+setInterval(() => { const free = mode === 'menu' && !$('shop').classList.contains('on') && !document.querySelector('.tscr.on') && !bp.classList.contains('on') && !$('netbox')?.classList.contains('on');
   sideBox.style.display = free ? 'flex' : 'none'; if (!free) $('lside').style.display = 'none';
-  if (bp.classList.contains('on')) navAt = 'pass'; else if ($('netbox').classList.contains('on')) navAt = 'friends';
+  if (bp.classList.contains('on')) navAt = 'pass'; else if ($('netbox')?.classList.contains('on')) navAt = 'friends';
   if (mode !== 'menu') bp.classList.remove('on'); for (const b of sideBox.children) b.classList.toggle('on', +b.dataset.s === side_); }, 120);
 const mcss = document.createElement('style'); mcss.textContent = `
 #bubbles,#comms,#lname,#menu{display:none!important}
