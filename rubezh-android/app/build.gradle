@@ -1,0 +1,9 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.nevexona.rubezh'
+    compileSdk 34
+    defaultConfig { applicationId 'com.nevexona.rubezh.web'; minSdk 24; targetSdk 34; versionCode 3; versionName '0.3' }
+    sourceSets { main { assets.srcDirs = ["$buildDir/game"] } }
+}
+tasks.register('copyGame', Copy) { from '../../rubezh-pc/index.html'; into "$buildDir/game" }
+preBuild.dependsOn 'copyGame'
